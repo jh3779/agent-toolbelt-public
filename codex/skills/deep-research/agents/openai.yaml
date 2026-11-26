@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deep Research"
+  short_description: "Multi-source cited research reports via firecrawl/exa MCPs"
+  default_prompt: "Use $deep-research to research this topic across multiple sources and deliver a cited report with source attribution."

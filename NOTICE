@@ -1,0 +1,40 @@
+Third-party material
+
+- skills/cognitive-teacher/assets/mermaid.min.js (and codex copy): mermaid, MIT,
+  bundling DOMPurify (Apache-2.0) and other MIT snippets. License texts:
+  skills/cognitive-teacher/assets/LICENSES.txt
+
+Design notes and skill texts in this repository are original wording. Skills that
+point at external tools (earshot, jsfxr, etc.) contain no upstream code.
+
+Skills adapted from ECC (https://github.com/affaan-m/ECC), MIT License
+
+The following skills (Claude copies in skills/, Codex copies in codex/skills/) are
+adapted from the ECC project — translated, trimmed or re-targeted, content otherwise
+kept close to the original:
+
+  agent-self-evaluation, article-writing, canary-watch, codebase-onboarding, config-gc, context-budget, cost-tracking, database-migrations, deep-research, deployment-patterns, documentation-lookup, e2e-testing, github-ops, parallel-execution-optimizer, production-audit, security-review, security-scan, skill-stocktake, tdd-workflow, unified-notifications-ops
+
+----- ECC license (copied verbatim) -----
+
+MIT License
+
+Copyright (c) 2026 Affaan Mustafa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,6 @@
+---
+interface:
+  display_name: "Security Engagement Scope"
+  short_description: "Confirm engagement type and authorization scope before any attack technique"
+  default_prompt: "Use $security-engagement-scope before helping with any vulnerability hunting, bug bounty, pentest or red-team request — confirm the engagement type and authorization scope first, give no technique until that is settled."
+---

@@ -1,0 +1,970 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one planner column (max 880px) — header stats, grass progress grid, sticky tabs, then the active panel */
+:root{
+  --bg:#F2F4F7; --surface:#FFFFFF; --sunk:#E9ECF2; --ink:#172033; --muted:#5A6478; --line:#D7DCE5;
+  --accent:#2F5BD3; --on-accent:#FFFFFF; --accent-soft:#E2E9FB;
+  --grass:#2C9A4B; --on-grass:#FFFFFF; --grass-soft:#D2EFD9; --grass-mid:#8FD3A2;
+  --warn:#B4460F; --warn-soft:#FBE4D6; --hl:#FFE36B;
+  --font-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --font-display:"Black Han Sans","IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E131A; --surface:#151C26; --sunk:#1B2430; --ink:#E5E9F0; --muted:#98A2B4; --line:#2B3545;
+  --accent:#88A7FF; --on-accent:#0E131A; --accent-soft:#1E2B4C;
+  --grass:#3FB960; --on-grass:#0E131A; --grass-soft:#163222; --grass-mid:#24683A;
+  --warn:#F28B50; --warn-soft:#3A2216; --hl:#6A5914; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E131A; --surface:#151C26; --sunk:#1B2430; --ink:#E5E9F0; --muted:#98A2B4; --line:#2B3545;
+  --accent:#88A7FF; --on-accent:#0E131A; --accent-soft:#1E2B4C;
+  --grass:#3FB960; --on-grass:#0E131A; --grass-soft:#163222; --grass-mid:#24683A;
+  --warn:#F28B50; --warn-soft:#3A2216; --hl:#6A5914; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 56px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+mark.hl{background:linear-gradient(transparent 52%,var(--hl) 52%);color:inherit;padding:0 1px}
+a{color:var(--accent)}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.brand h1{font-family:var(--font-display);font-weight:400;font-size:28px;line-height:1.15;letter-spacing:.01em}
+.brand .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.npill{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;max-width:100%}
+.npill .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.npill.ok .dot{background:var(--grass)}
+.npill.busy .dot{background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+.npill.bad .dot{background:var(--warn)}
+.npill .ntext{min-width:0}
+@keyframes pulse{50%{opacity:.35}}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.stat .lbl{font-size:12px;color:var(--muted);letter-spacing:.02em}
+.stat .big{font-family:var(--font-display);font-size:30px;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat .big.done{color:var(--grass)}
+.stat .big.over{color:var(--warn)}
+.stat .when{font-size:12px;color:var(--muted)}
+
+/* grass */
+.grass{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+.grid-wrap{display:grid;gap:5px;align-items:center}
+.grid-wrap .ch{font-size:11px;color:var(--muted);text-align:center;font-family:var(--font-mono)}
+.grid-wrap .rh{font-size:11px;color:var(--muted);padding-right:4px}
+.cell{width:22px;height:22px;border-radius:5px;border:1px solid var(--line);background:var(--sunk);padding:0}
+.cell.g-done{background:var(--grass);border-color:var(--grass)}
+.cell.g-late{background:var(--warn-soft);border-color:var(--warn)}
+.cell.g-moved{background:repeating-linear-gradient(135deg,var(--sunk) 0 3px,var(--line) 3px 6px)}
+.cell.is-today{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.grass-sum{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 220px}
+.grass-sum .count{font-size:15px}
+.grass-sum .count b{font-family:var(--font-display);font-weight:400;font-size:26px;margin-right:2px}
+.bar{height:8px;border-radius:999px;background:var(--sunk);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--grass);border-radius:999px}
+.bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend .cell{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+/* tabs */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:4px;padding-block:6px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1 1 0;min-width:0;border:0;background:none;padding:9px 6px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.tabs .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--warn);color:var(--surface);font-size:11px;line-height:18px}
+
+.panel{display:flex;flex-direction:column;gap:14px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;justify-content:space-between}
+.sec-h h2{font-size:19px;font-weight:700}
+.sec-h h3{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.good{background:var(--grass-soft);color:var(--grass)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--muted)}
+
+/* routine */
+.routine{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.routine .rbar{display:flex;height:26px;border-radius:7px;overflow:hidden;margin-top:8px;font-size:11.5px;font-weight:600}
+.routine .rbar span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;min-width:0}
+.rb1{background:var(--accent-soft);color:var(--accent)}
+.rb2{background:var(--accent);color:var(--on-accent)}
+.rb3{background:var(--grass-soft);color:var(--grass)}
+.rb4{background:var(--sunk);color:var(--muted)}
+.routine .rlab{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+
+/* task card */
+.task{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.task.late{border-color:var(--warn)}
+.task.done{background:color-mix(in srgb,var(--surface) 70%,var(--grass-soft))}
+.task-top{display:flex;gap:12px;align-items:flex-start}
+.task-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.task h3{font-size:17px;font-weight:700;line-height:1.35}
+.task.done h3{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--muted)}
+.detail{font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.doneby{font-size:14px}
+.doneby .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-right:4px}
+.check{flex:none;width:28px;height:28px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);display:grid;place-items:center;color:transparent;padding:0}
+.check svg{width:16px;height:16px}
+.check:hover{border-color:var(--grass)}
+.check[aria-pressed="true"]{background:var(--grass);border-color:var(--grass);color:var(--on-grass)}
+.check.sm{width:24px;height:24px;border-radius:7px}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 11px;font-size:13px;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.dateinp{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--surface);color:var(--ink);max-width:100%}
+.sdot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;border:0;padding:0;background:var(--line)}
+.sdot.ok{background:var(--grass)}
+.sdot.pending{background:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+.sdot.error{background:var(--warn);cursor:pointer;width:auto;height:auto;border-radius:999px;padding:1px 8px;font-size:11px;color:var(--surface);font-weight:600}
+
+/* schedule */
+.filter{display:flex;gap:6px;flex-wrap:wrap}
+.filter button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.week{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.week-h{padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.week-h .row1{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between}
+.week-h h3{font-size:16px;font-weight:700}
+.week-h .ms{font-size:13px;color:var(--muted)}
+.week-h .ms b{color:var(--ink);font-family:var(--font-mono);font-weight:500}
+.wbar{height:5px;border-radius:999px;background:var(--sunk);overflow:hidden}
+.wbar i{display:block;height:100%;background:var(--grass)}
+.row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row-main{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;background:none;border:0;padding:2px 0;text-align:left}
+.row-main .d{font-size:12.5px;color:var(--muted);width:62px;flex:none}
+.row-main .t{font-weight:500;min-width:0}
+.row.done .t{color:var(--muted);text-decoration:line-through}
+.row .tags{display:inline-flex;gap:4px;flex-wrap:wrap}
+.row-detail{padding:4px 14px 14px 48px;display:flex;flex-direction:column;gap:8px;border-top:0}
+.ref{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px}
+.ref ol{margin:6px 0 0;padding-left:20px}
+.ref li{margin:2px 0}
+
+/* log */
+.form{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.form label{font-size:13px;font-weight:600}
+.form textarea{font:inherit;font-size:14.5px;width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical;min-height:56px}
+.form .fld{display:flex;flex-direction:column;gap:4px}
+.form .inline{display:flex;align-items:center;gap:8px;font-weight:500}
+.form .foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.logitem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.logitem .lh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.logitem dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.logitem dt{color:var(--muted);font-size:12.5px}
+.logitem dd{margin:0;overflow-wrap:anywhere}
+
+/* chat */
+.chat-log{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:14.5px;overflow-wrap:anywhere;min-width:0}
+.msg.user{align-self:flex-end;background:var(--accent);color:var(--on-accent);border-bottom-right-radius:4px;white-space:pre-wrap}
+.msg.assistant{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.assistant p,.msg.assistant ul,.msg.assistant ol,.msg.assistant pre,.msg.assistant h4{margin:0 0 8px}
+.msg.assistant > :last-child{margin-bottom:0}
+.msg.assistant ul,.msg.assistant ol{padding-left:20px}
+.msg.assistant h4{font-size:15px}
+.msg pre{background:var(--sunk);border-radius:8px;padding:10px;overflow-x:auto;font-size:12.5px;line-height:1.5}
+.msg code{font-family:var(--font-mono);font-size:.9em;background:var(--sunk);border-radius:4px;padding:0 4px}
+.msg pre code{background:none;padding:0}
+.msg .thinking{color:var(--muted);animation:pulse 1.4s ease-in-out infinite}
+.msg .note{font-size:12.5px;color:var(--warn);margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.suggest{display:flex;flex-wrap:wrap;gap:6px}
+.suggest button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px}
+.suggest button:hover{border-color:var(--accent)}
+.chat-form{display:flex;gap:8px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px}
+.chat-form textarea{flex:1;min-width:0;font:inherit;font-size:15px;border:0;background:none;color:var(--ink);resize:none;padding:6px 6px;outline:none;min-height:44px;max-height:180px}
+.note-line{font-size:12.5px;color:var(--muted)}
+.foot-links{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:8px;border-top:1px solid var(--line)}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px);z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+
+@media (max-width:560px){
+  .brand h1{font-size:24px}
+  .stat{padding:10px 11px}
+  .stat .big{font-size:24px}
+  .row-detail{padding-left:14px}
+  .row-main .d{width:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>__TITLE__</h1>
+      <p class="sub">__SUBTITLE__</p>
+    </div>
+    <div class="npill" id="npill" role="status" aria-live="polite"><span class="dot"></span><span class="ntext">노션 확인 중…</span></div>
+  </header>
+
+  <section class="stats" id="stats" aria-label="남은 날짜"></section>
+
+  <section class="grass" aria-label="진행 현황">
+    <div class="grid-wrap" id="grassGrid"></div>
+    <div class="grass-sum" id="grassSum"></div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="화면">
+    <button role="tab" id="tb-today" data-action="tab" data-tab="today" aria-selected="true">오늘</button>
+    <button role="tab" id="tb-schedule" data-action="tab" data-tab="schedule" aria-selected="false">전체 일정</button>
+    <button role="tab" id="tb-log" data-action="tab" data-tab="log" aria-selected="false">개발일지</button>
+    <button role="tab" id="tb-ask" data-action="tab" data-tab="ask" aria-selected="false">질문하기</button>
+  </nav>
+
+  <section class="panel" id="p-today" role="tabpanel" aria-labelledby="tb-today"></section>
+
+  <section class="panel" id="p-schedule" role="tabpanel" aria-labelledby="tb-schedule" hidden>
+    <div class="sec-h">
+      <h2>전체 일정</h2>
+      <div class="filter">
+        <button class="btn" id="fAll" data-action="filter" data-f="all" aria-pressed="true">전체</button>
+        <button class="btn" id="fLeft" data-action="filter" data-f="left" aria-pressed="false">남은 것만</button>
+      </div>
+    </div>
+    <div id="weeks" class="panel"></div>
+    <div class="ref" id="shrinkBox" hidden></div>
+  </section>
+
+  <section class="panel" id="p-log" role="tabpanel" aria-labelledby="tb-log" hidden>
+    <div class="sec-h"><h2>개발일지</h2><span class="note-line">매일 마지막에, 세 줄이면 충분해요</span></div>
+    <form class="form" id="logForm">
+      <div class="fld" style="flex-direction:row;align-items:center;gap:10px">
+        <label for="logDate">날짜</label>
+        <input type="date" id="logDate" class="dateinp">
+        <span id="logExisting" class="note-line"></span>
+      </div>
+      <div class="fld"><label for="logDid">한 일</label><textarea id="logDid" rows="2" placeholder="예: 로컬 환경 구성, 첫 화면 연결"></textarea></div>
+      <div class="fld"><label for="logBlocked">막힌 것</label><textarea id="logBlocked" rows="2" placeholder="예: 라이브러리 설치 순서"></textarea></div>
+      <div class="fld"><label for="logNext">내일 할 일</label><textarea id="logNext" rows="2" placeholder="예: 데이터 정리, 다음 단계 준비"></textarea></div>
+      <div class="foot">
+        <label class="inline" for="logToNotion"><input type="checkbox" id="logToNotion" checked> 노션 '개발일지'에도 붙이기</label>
+        <div class="actions"><span id="logStatus" class="note-line" role="status"></span><button type="submit" class="btn primary" id="logSave">일지 저장</button></div>
+      </div>
+    </form>
+    <div id="logList" class="panel"></div>
+  </section>
+
+  <section class="panel" id="p-ask" role="tabpanel" aria-labelledby="tb-ask" hidden>
+    <div class="sec-h"><h2>질문하기</h2><button class="linkbtn" data-action="chat-clear" id="chatClear">대화 지우기</button></div>
+    <p class="note-line" id="chatIntro">일정·진도·기술 질문을 물어보세요. "다음 주 월요일 일을 토요일로 옮겨줘"처럼 말하면 일정도 바꿔 줘요.</p>
+    <div class="chat-log" id="chatLog"></div>
+    <div class="suggest" id="suggest"></div>
+    <form class="chat-form" id="chatForm">
+      <label for="chatInput" class="muted" style="position:absolute;left:-9999px">질문</label>
+      <textarea id="chatInput" rows="1" placeholder="질문을 입력하세요"></textarea>
+      <button type="submit" class="btn primary" id="chatSend">보내기</button>
+      <button type="button" class="btn" id="chatStop" hidden>멈추기</button>
+    </form>
+    <p class="note-line" id="chatNote"></p>
+  </section>
+
+  <footer class="foot-links" id="footLinks"><span id="storeNote"></span></footer>
+</div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+"use strict";
+/* ---------- plan data (injected by build_planner.py; progress lives in db) ---------- */
+const PLAN = /*__PLAN_JSON__*/null;
+
+/* ---------- small helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const DOW = ["일","월","화","수","목","금","토"];
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+const diff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const mdLong = s => { const d = parse(s); return `${d.getMonth()+1}/${d.getDate()} (${DOW[d.getDay()]})`; };
+const mdShort = s => { const d = parse(s); return `${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]})`; };
+const isWeekend = s => [0,6].includes(parse(s).getDay());
+const nextWeekday = s => { let d = addDays(s, 1); while (isWeekend(d)) d = addDays(d, 1); return d; };
+const comingSat = s => { let d = s; while (parse(d).getDay() !== 6) d = addDays(d, 1); return d; };
+const maxD = (a, b) => (a > b ? a : b);
+const hhmm = ms => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const lsJSON = k => { try { return JSON.parse(lsGet(k) || "null"); } catch { return null; } };
+const CHECK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ---------- derived plan data ---------- */
+const WEEKS = PLAN.weeks.map((w, i) => ({...w, w: i}));
+// n = "M/D (요일) 제목" — also the key of the matching Notion checklist line: - [ ] <b>n</b>
+const TASKS = PLAN.tasks.map(t => ({...t, w: t.week, n: `${mdLong(t.date)} ${t.title}`}));
+const byId = Object.fromEntries(TASKS.map(t => [t.id, t]));
+const GRID = TASKS.filter(t => t.grid !== false);
+const DEV_START = PLAN.start, DEV_END = PLAN.end;
+const DATE_MIN = addDays(PLAN.start, -7), DATE_MAX = addDays(PLAN.end, 14);
+const HAS_NOTION = !!(PLAN.notion && PLAN.notion.pageId);
+const NOTION = HAS_NOTION ? (PLAN.notion.server || "Notion") : "";
+const PAGE_ID = HAS_NOTION ? PLAN.notion.pageId : "";
+const KEY = PLAN.storageKey || "planner";
+
+/* ---------- state ---------- */
+let db = null, mcp = null, sample = null, toolsOK = false;
+let taskState = {}, logs = {};
+let store = "loading";           // loading | db | local | slow
+const syncState = {};            // task id -> pending | ok | error
+const notion = {status: "checking", msg: "", action: null, lastSync: null, pending: [], missing: [], hasLog: true};
+let notionQueue = Promise.resolve();
+const ui = {tab: lsGet(KEY + "-tab") || "today", filter: "all", open: new Set()};
+let chat = lsJSON(KEY + "-chat") || [];
+let chatCtl = null;
+
+const st = id => taskState[id] || {};
+const isDone = t => !!st(t.id).done;
+const eff = t => st(t.id).moved || t.date;
+const markFor = t => (st(t.id).moved && st(t.id).moved !== t.date) ? ` · ${mdShort(st(t.id).moved)}로 미룸` : "";
+function status(t, td) {
+  if (isDone(t)) return "done";
+  const e = eff(t);
+  if (e < td) return "late";
+  if (e === td) return "today";
+  return "todo";
+}
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const el = $("toast"); el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
+}
+
+/* ---------- persistence ---------- */
+const writeChain = {};
+function writeTask(id, patch) {
+  const next = {...st(id), ...patch, updatedAt: new Date().toISOString()};
+  taskState = {...taskState, [id]: next};
+  render();
+  if (db) {
+    writeChain[id] = (writeChain[id] || Promise.resolve())
+      .then(() => db.doc("tasks/" + id).set(next))
+      .catch(e => toast(dbCopy(e)));
+    return writeChain[id];
+  }
+  lsSet(KEY + "-tasks", JSON.stringify(taskState));
+  return Promise.resolve();
+}
+function dbCopy(e) {
+  switch (e && e.code) {
+    case "quota_exceeded": return "저장 공간이 가득 찼어요.";
+    case "resource_exhausted": return "너무 빨리 저장하고 있어요. 잠시 후 다시 해 주세요.";
+    case "revoked": case "not_granted": case "capability_disabled": return "저장 권한이 없어져서 이 기기에만 남아요.";
+    case "invalid_argument": return "저장하지 못했어요. 이 페이지에 쓰기 권한이 있는지 확인해 주세요.";
+    default: return "저장하지 못했어요. 잠시 후 다시 해 주세요.";
+  }
+}
+
+/* ---------- actions ---------- */
+async function setDone(id, done, via) {
+  await writeTask(id, {done, doneAt: done ? new Date().toISOString() : null});
+  if (via !== "notion") pushTask(id);
+}
+async function moveTask(id, date) {
+  const t = byId[id];
+  const moved = date && date !== t.date ? date : null;
+  await writeTask(id, {moved});
+  pushTask(id);
+}
+
+/* ---------- Notion sync ---------- */
+function notionErr(e) {
+  const code = e && e.code;
+  const map = {
+    needs_reauth: ["Notion 연결이 만료됐어요. claude.ai 설정 → 커넥터에서 다시 연결해 주세요.", null],
+    server_not_connected: ["Notion 커넥터가 없어요. claude.ai 설정 → 커넥터에서 Notion을 추가해 주세요.", null],
+    server_not_found: ["Notion 커넥터가 없어요. claude.ai 설정 → 커넥터에서 Notion을 추가해 주세요.", null],
+    selection_required: ["연결된 Notion이 여러 개예요. claude.ai에서 쓸 계정을 골라 주세요.", null],
+    not_in_manifest: ["이 페이지의 Notion 사용이 허용되지 않았어요.", "allow"],
+    approval_required: ["Notion 사용을 허용해야 동기화돼요.", "allow"],
+    consent_required: ["Notion 사용을 허용해야 동기화돼요.", "allow"],
+    blocked_by_policy: ["조직 정책으로 Notion 사용이 막혀 있어요.", null],
+    server_unavailable: ["Notion이 잠시 응답하지 않아요.", "retry"],
+    rate_limited: ["Notion 요청이 많아요. 잠시 후 다시 맞춰 주세요.", "retry"],
+    not_granted: ["이 화면에서는 Notion 연동을 쓸 수 없어요.", null],
+    capability_disabled: ["이 화면에서는 Notion 연동을 쓸 수 없어요.", null],
+    capability_removed: ["이 화면에서는 Notion 연동을 쓸 수 없어요.", null]
+  };
+  const [msg, action] = map[code] || ["Notion과 맞추지 못했어요.", "retry"];
+  notion.status = "bad"; notion.msg = msg; notion.action = action;
+  renderPill();
+}
+async function notionRead() {
+  const r = await mcp.callTool(NOTION, "notion-fetch", {id: PAGE_ID}, {cache: {refresh: true}});
+  let p = r.payload, text = "";
+  if (typeof p === "string") { try { const j = JSON.parse(p); text = typeof j.text === "string" ? j.text : p; } catch { text = p; } }
+  else if (p && typeof p.text === "string") text = p.text;
+  else text = (r.content || []).filter(b => b.type === "text").map(b => b.text).join("\n");
+  const checks = {}, marks = {};
+  const re = /- \[( |x)\] <b>([^<]+)<\/b>([^\n]*)/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const key = m[2].replace(/\\(.)/g, "$1");
+    checks[key] = m[1] === "x";
+    const mk = m[3].match(/^ · \d{1,2}\/\d{1,2}\([일월화수목금토]\)로 미룸/);
+    marks[key] = mk ? mk[0] : "";
+  }
+  return {checks, marks, hasLog: text.includes("## 개발일지")};
+}
+function opsFor(t, r) {
+  const ops = [], want = isDone(t);
+  if (r.checks[t.n] !== want) ops.push({old_str: `- [${want ? " " : "x"}] <b>${t.n}</b>`, new_str: `- [${want ? "x" : " "}] <b>${t.n}</b>`});
+  const cur = r.marks[t.n] || "", wm = markFor(t);
+  if (cur !== wm) ops.push({old_str: `<b>${t.n}</b>${cur}`, new_str: `<b>${t.n}</b>${wm}`});
+  return ops;
+}
+function pushTask(id, given) {
+  if (!mcp) return Promise.resolve();
+  syncState[id] = "pending"; render();
+  notionQueue = notionQueue.then(async () => {
+    const t = byId[id];
+    try {
+      const r = given || await notionRead();
+      if (!(t.n in r.checks)) { syncState[id] = "error"; toast(`노션 페이지에서 '${t.n}' 항목을 찾지 못했어요.`); return; }
+      const ops = opsFor(t, r);
+      if (ops.length) await mcp.callTool(NOTION, "notion-update-page", {page_id: PAGE_ID, command: "update_content", content_updates: ops, allow_async: false});
+      syncState[id] = "ok";
+      notion.pending = notion.pending.filter(x => x !== id);
+      notion.status = "ok"; notion.lastSync = Date.now(); notion.msg = ""; notion.action = null;
+    } catch (e) {
+      syncState[id] = "error";
+      if (e && e.code === "tool_error") toast("노션에 반영하지 못했어요. 주황 표시를 눌러 다시 보내 주세요.");
+      else notionErr(e);
+    } finally { render(); }
+  });
+  return notionQueue;
+}
+async function reconcile(pushAll) {
+  if (!mcp) return;
+  notion.status = "busy"; notion.msg = ""; renderPill();
+  let r;
+  try { r = await notionRead(); }
+  catch (e) { notionErr(e); return; }
+  notion.hasLog = r.hasLog;
+  const imported = [], pending = [], missing = [];
+  for (const t of TASKS) {
+    if (!(t.n in r.checks)) { missing.push(t.id); continue; }
+    if (r.checks[t.n] && !isDone(t)) { imported.push(t.id); continue; }
+    if (opsFor(t, r).length) pending.push(t.id); else syncState[t.id] = "ok";
+  }
+  for (const id of imported) { syncState[id] = "ok"; await writeTask(id, {done: true, doneAt: new Date().toISOString(), via: "notion"}); }
+  notion.missing = missing; notion.pending = pending;
+  notion.status = "ok"; notion.lastSync = Date.now();
+  if (imported.length) toast(`노션에서 체크한 ${imported.length}개를 앱에도 표시했어요.`);
+  render();
+  if (pushAll && pending.length) {
+    for (const id of pending) await pushTask(id, r);
+    toast(`앱의 변경 ${pending.length}개를 노션에 반영했어요.`);
+  }
+}
+async function appendLog(date, data) {
+  const clean = s => (String(s || "").trim().replace(/\s*\n\s*/g, " / ").replace(/</g, "&lt;")) || "—";
+  const head = notion.hasLog ? "" : "## 개발일지\n\n";
+  const content = `${head}### ${mdLong(date)} 개발일지\n\n- 한 일: ${clean(data.did)}\n- 막힌 것: ${clean(data.blocked)}\n- 내일 할 일: ${clean(data.next)}`;
+  const job = notionQueue.then(() => mcp.callTool(NOTION, "notion-update-page", {page_id: PAGE_ID, command: "insert_content", content, position: {type: "end"}, allow_async: false}));
+  notionQueue = job.catch(() => {});
+  await job;
+  notion.hasLog = true;
+}
+
+/* ---------- rendering ---------- */
+function render() { renderStats(); renderGrass(); renderToday(); renderSchedule(); renderLogList(); renderPill(); renderTabs(); }
+
+function renderPill() {
+  const el = $("npill");
+  if (!HAS_NOTION) { el.hidden = true; return; }
+  let cls = "", text = "", btn = "";
+  if (!mcp) {
+    cls = notion.status === "off" ? "" : "busy";
+    text = notion.status === "off" ? "이 화면에서는 노션 연동을 쓸 수 없어요" : "노션 확인 중…";
+  } else if (notion.status === "busy" || notion.status === "checking") { cls = "busy"; text = "노션과 맞추는 중…"; }
+  else if (notion.status === "bad") {
+    cls = "bad"; text = notion.msg;
+    if (notion.action === "allow") btn = '<button class="linkbtn" data-action="notion-sync">노션 허용하기</button>';
+    if (notion.action === "retry") btn = '<button class="linkbtn" data-action="notion-sync">다시 맞추기</button>';
+  } else {
+    const errs = Object.values(syncState).filter(s => s === "error").length;
+    const pend = notion.pending.length + errs;
+    cls = pend ? "bad" : "ok";
+    text = pend ? `노션에 아직 안 간 변경 ${pend}개` : `노션과 맞춤${notion.lastSync ? " · " + hhmm(notion.lastSync) : ""}`;
+    btn = `<button class="linkbtn" data-action="notion-sync">${pend ? "노션에 반영" : "다시 맞추기"}</button>`;
+    if (notion.missing.length) text += ` · 노션에 없는 항목 ${notion.missing.length}개`;
+  }
+  el.className = "npill " + cls;
+  el.innerHTML = `<span class="dot"></span><span class="ntext">${esc(text)}</span>${btn}`;
+}
+
+function renderStats() {
+  const td = today();
+  const dd = n => n > 0 ? `D-${n}` : n === 0 ? "D-day" : `D+${-n}`;
+  const stats = PLAN.stats || [];
+  const el = $("stats");
+  el.hidden = stats.length === 0;
+  el.style.gridTemplateColumns = `repeat(${Math.max(1, stats.length)},minmax(0,1fr))`;
+  el.innerHTML = stats.map(s => {
+    const finished = !!(s.doneTask && byId[s.doneTask] && isDone(byId[s.doneTask]));
+    const n = diff(td, s.date);
+    const cls = finished ? "done" : n < 0 ? "over" : "";
+    return `<div class="stat"><div class="lbl">${esc(s.label)}</div><div class="big ${cls}">${esc(finished ? "완료" : dd(n))}</div><div class="when">${esc(s.when)}</div></div>`;
+  }).join("");
+}
+
+function renderGrass() {
+  const td = today();
+  const byW = WEEKS.map(w => GRID.filter(x => x.w === w.w));
+  const rows = Math.max(1, ...byW.map(a => a.length));
+  const grid = $("grassGrid");
+  grid.style.gridTemplateColumns = `auto repeat(${WEEKS.length},22px)`;
+  grid.style.gridTemplateRows = `auto repeat(${rows},22px)`;
+  let h = '<span></span>' + WEEKS.map(w => `<span class="ch">${esc(w.short || ((w.name.match(/\d+/) || [w.w + 1])[0] + "주"))}</span>`).join("");
+  for (let r = 0; r < rows; r++) {
+    const first = byW[0] && byW[0][r];
+    h += `<span class="rh">${first ? DOW[parse(first.date).getDay()] : r + 1}</span>`;
+    for (let w = 0; w < WEEKS.length; w++) {
+      const t = byW[w][r];
+      if (!t) { h += "<span></span>"; continue; }
+      const s = status(t, td);
+      const moved = st(t.id).moved && st(t.id).moved !== t.date;
+      let c = s === "done" ? "g-done" : s === "late" ? "g-late" : moved ? "g-moved" : "";
+      if (t.date === td) c += " is-today";
+      const label = `${t.n}: ${s === "done" ? "완료" : s === "late" ? "밀림" : moved ? mdShort(st(t.id).moved) + "로 옮김" : "예정"}`;
+      h += `<button class="cell ${c}" data-action="goto" data-id="${t.id}" title="${esc(label)}" aria-label="${esc(label)}"></button>`;
+    }
+  }
+  $("grassGrid").innerHTML = h;
+  const done = TASKS.filter(isDone).length;
+  const planned = TASKS.filter(t => t.date < td).length;
+  const late = TASKS.filter(t => status(t, td) === "late").length;
+  const pct = Math.round(done / TASKS.length * 100), ppct = Math.round(planned / TASKS.length * 100);
+  const loading = store === "loading" ? '<span class="note-line">진행 상황 불러오는 중…</span>' : store === "slow" ? '<span class="note-line">저장된 진행 상황을 아직 못 불러왔어요. 화면이 오래된 것일 수 있어요.</span>' : "";
+  $("grassSum").innerHTML = `
+    <div class="count"><b>${done}</b>/ ${TASKS.length} 완료 <span class="muted">· 계획상 오늘 전까지 ${planned}개</span></div>
+    <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i><s style="left:${ppct}%"></s></div>
+    <div>${late ? `<span class="chip warn">밀린 일 ${late}개</span>` : done >= planned ? '<span class="chip good">계획대로 가는 중</span>' : ""}</div>
+    ${loading}
+    <div class="legend"><span><i class="cell g-done"></i>완료</span><span><i class="cell g-late"></i>밀림</span><span><i class="cell g-moved"></i>옮김</span><span><i class="cell is-today"></i>오늘</span></div>`;
+}
+
+function syncDot(id) {
+  if (!mcp) return "";
+  const s = syncState[id];
+  if (s === "error") return `<button class="sdot error" data-action="resync" data-id="${id}" title="노션에 다시 보내기">노션 다시 보내기</button>`;
+  if (s === "pending") return '<span class="sdot pending" title="노션에 보내는 중"></span>';
+  if (s === "ok") return '<span class="sdot ok" title="노션에 반영됨"></span>';
+  return "";
+}
+
+function taskCard(t, td, compact) {
+  const s = status(t, td), S = st(t.id);
+  const moved = S.moved && S.moved !== t.date;
+  const tags = [
+    s === "late" ? '<span class="chip warn">밀림</span>' : "",
+    moved ? `<span class="chip">${mdShort(S.moved)}로 옮김</span>` : "",
+    t.m ? `<span class="chip good">${esc(t.m)}</span>` : ""
+  ].join("");
+  const base = maxD(eff(t), td);
+  const nw = nextWeekday(base), sat = comingSat(td);
+  const moveBtns = s === "done" ? "" : `
+      <button class="btn" data-action="move" data-id="${t.id}" data-to="${nw}">${mdShort(nw)}로 미루기</button>
+      ${eff(t) < sat ? `<button class="btn" data-action="move" data-id="${t.id}" data-to="${sat}">토요일(${mdShort(sat)})로</button>` : ""}
+      ${s === "late" ? `<button class="btn" data-action="move" data-id="${t.id}" data-to="${td}">오늘로</button>` : ""}
+      <label class="note-line" for="mv-${t.id}-${compact ? "c" : "f"}">날짜</label>
+      <input class="dateinp" type="date" id="mv-${t.id}-${compact ? "c" : "f"}" data-action="move-date" data-id="${t.id}" value="${eff(t)}" min="${DATE_MIN}" max="${DATE_MAX}">
+      ${moved ? `<button class="btn" data-action="move" data-id="${t.id}" data-to="">원래 날짜로</button>` : ""}`;
+  return `<article class="task ${s}">
+    <div class="task-top">
+      <button class="check" data-action="toggle" data-id="${t.id}" aria-pressed="${s === "done"}" aria-label="${esc(t.title)} ${s === "done" ? "완료 취소" : "완료"}">${CHECK_SVG}</button>
+      <div class="task-main">
+        <div class="meta"><span class="mono">${mdLong(t.date)}</span>${tags}${syncDot(t.id)}</div>
+        <h3>${esc(t.title)}</h3>
+        ${compact ? "" : `<p class="detail">${esc(t.detail)}</p>`}
+        <p class="doneby"><span class="lbl">끝</span><mark class="hl">${esc(t.doneBy)}</mark></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn ${s === "done" ? "" : "primary"}" data-action="toggle" data-id="${t.id}">${s === "done" ? "완료 취소" : "완료"}</button>
+      ${moveBtns}
+    </div>
+  </article>`;
+}
+
+function renderToday() {
+  const td = today(), d = parse(td), dow = d.getDay();
+  const todays = TASKS.filter(t => eff(t) === td);
+  const late = TASKS.filter(t => status(t, td) === "late");
+  const next = TASKS.filter(t => !isDone(t) && eff(t) > td).sort((a, b) => eff(a) < eff(b) ? -1 : 1)[0];
+  const inDev = td >= DEV_START && td <= DEV_END;
+  let chip = "";
+  if (td < DEV_START) chip = '<span class="chip">시작 전</span>';
+  else if (inDev && dow === 6) chip = '<span class="chip">토요일 버퍼 · 밀린 일만</span>';
+  else if (inDev && dow === 0) chip = '<span class="chip">쉬는 날</span>';
+  else if (inDev) { const wk = WEEKS.find(w => td <= w.mDate) || WEEKS[WEEKS.length - 1]; chip = `<span class="chip">${esc(wk.name)} · ${esc(wk.label)}</span>`; }
+  else {
+    const ph = (PLAN.phases || []).find(p => td >= p.from && td <= p.to);
+    chip = ph ? `<span class="chip ${ph.tone === "warn" ? "warn" : "good"}">${esc(ph.label)}</span>` : '<span class="chip good">기간 종료</span>';
+  }
+
+  let h = `<div class="sec-h"><h2>${d.getMonth()+1}월 ${d.getDate()}일 ${DOW[dow]}요일</h2>${chip}</div>`;
+  if (inDev && !isWeekend(td) && PLAN.routine && PLAN.routine.blocks && PLAN.routine.blocks.length) {
+    const R = PLAN.routine;
+    h += `<div class="routine" aria-label="${esc(R.title)}">
+      <div class="sec-h"><h3>${esc(R.title)}</h3><span class="note-line">${esc(R.note || "")}</span></div>
+      <div class="rbar">${R.blocks.map((b, i) => `<span class="rb${(i % 4) + 1}" style="flex:${Number(b.weight) || 1}">${esc(b.label)}</span>`).join("")}</div>
+      ${R.marks && R.marks.length ? `<div class="rlab">${R.marks.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+    </div>`;
+  }
+  if (todays.length) h += todays.map(t => taskCard(t, td, false)).join("");
+  else h += `<div class="empty">${isWeekend(td) ? "오늘 잡힌 일은 없어요. 밀린 일이 있으면 아래에서 처리하고, 없으면 쉬어도 돼요." : "오늘 잡힌 일이 없어요."}</div>`;
+  if (late.length) {
+    h += `<div class="sec-h"><h3>밀린 일 ${late.length}개</h3><span class="note-line">끝내거나, 날짜를 다시 잡아 주세요</span></div>`;
+    h += late.map(t => taskCard(t, td, true)).join("");
+  }
+  if (next && !todays.some(t => !isDone(t))) {
+    h += `<div class="sec-h"><h3>다음 할 일 · ${mdLong(eff(next))}</h3></div>` + taskCard(next, td, false);
+  }
+  const ms = WEEKS.find(w => w.mDate >= td);
+  if (ms) {
+    const left = TASKS.filter(t => t.w === ms.w && !isDone(t)).length;
+    h += `<div class="ref"><b>${ms.m ? esc(ms.m) + " · " : ""}${mdLong(ms.mDate)}</b> <span class="muted">${esc(ms.name)} 이정표</span><p style="margin-top:4px"><mark class="hl">${esc(ms.goal)}</mark></p><p class="note-line" style="margin-top:4px">이번 주 남은 일 ${left}개</p></div>`;
+  }
+  $("p-today").innerHTML = h;
+}
+
+function renderSchedule() {
+  const td = today();
+  const sb = $("shrinkBox");
+  const SH = PLAN.shrink;
+  if (SH && SH.items && SH.items.length) {
+    sb.hidden = false;
+    sb.innerHTML = `<b>${esc(SH.title || "밀릴 때 줄이는 순서")}</b>${SH.keep ? ` <span class="muted">· ${esc(SH.keep)}</span>` : ""}<ol>${SH.items.map(i => `<li>${esc(i.text)}${i.saves ? ` <span class="muted">(${esc(i.saves)})</span>` : ""}</li>`).join("")}</ol>`;
+  } else sb.hidden = true;
+  $("fAll").setAttribute("aria-pressed", String(ui.filter === "all"));
+  $("fLeft").setAttribute("aria-pressed", String(ui.filter === "left"));
+  $("weeks").innerHTML = WEEKS.map(w => {
+    const items = TASKS.filter(t => t.w === w.w);
+    const done = items.filter(isDone).length;
+    const shown = ui.filter === "left" ? items.filter(t => !isDone(t)) : items;
+    const rows = shown.map(t => {
+      const s = status(t, td), S = st(t.id), open = ui.open.has(t.id);
+      const moved = S.moved && S.moved !== t.date;
+      const tags = [s === "late" ? '<span class="chip warn">밀림</span>' : "", moved ? `<span class="chip">→ ${mdShort(S.moved)}</span>` : "", s === "today" ? '<span class="chip">오늘</span>' : "", t.m ? `<span class="chip good">${esc(t.m)}</span>` : ""].join("");
+      return `<div class="row ${s}" id="row-${t.id}">
+        <button class="check sm" data-action="toggle" data-id="${t.id}" aria-pressed="${s === "done"}" aria-label="${esc(t.title)} ${s === "done" ? "완료 취소" : "완료"}">${CHECK_SVG}</button>
+        <button class="row-main" data-action="expand" data-id="${t.id}" aria-expanded="${open}"><span class="d mono">${mdShort(t.date)}</span><span class="t">${esc(t.title)}</span><span class="tags">${tags}</span></button>
+        ${syncDot(t.id)}
+      </div>${open ? `<div class="row-detail">${taskCard(t, td, false)}</div>` : ""}`;
+    }).join("");
+    return `<div class="week">
+      <div class="week-h">
+        <div class="row1"><h3>${esc(w.name)} · ${esc(w.label)}</h3><span class="mono muted" style="font-size:12.5px">${esc(w.range)} · ${done}/${items.length}</span></div>
+        <div class="ms"><b>${w.m ? esc(w.m) + " " : ""}${mdShort(w.mDate)}</b> ${esc(w.goal)}</div>
+        <div class="wbar"><i style="width:${Math.round(done / items.length * 100)}%"></i></div>
+      </div>
+      ${rows || '<div class="row"><span class="muted">이 주는 모두 끝냈어요.</span></div>'}
+    </div>`;
+  }).join("");
+}
+
+function renderLogList() {
+  const dates = Object.keys(logs).sort().reverse();
+  $("logList").innerHTML = dates.length ? dates.map(d => {
+    const L = logs[d];
+    const badge = !mcp ? "" : L.notionSent ? '<span class="chip good">노션에 붙음</span>' : '<span class="chip">앱에만 있음</span>';
+    return `<div class="logitem"><div class="lh"><b class="mono">${mdLong(d)}</b>${badge}</div>
+      <dl><dt>한 일</dt><dd>${esc(L.did || "—")}</dd><dt>막힌 것</dt><dd>${esc(L.blocked || "—")}</dd><dt>내일</dt><dd>${esc(L.next || "—")}</dd></dl></div>`;
+  }).join("") : '<div class="empty">아직 일지가 없어요. 오늘 4시간이 끝나면 위에 세 줄만 적어 보세요.</div>';
+  const cur = logs[$("logDate").value];
+  $("logExisting").textContent = cur ? "이 날짜 일지가 있어요. 저장하면 고쳐져요." : "";
+}
+
+function renderTabs() {
+  for (const k of ["today", "schedule", "log", "ask"]) {
+    $("tb-" + k).setAttribute("aria-selected", String(ui.tab === k));
+    $("p-" + k).hidden = ui.tab !== k;
+  }
+  const late = TASKS.filter(t => status(t, today()) === "late").length;
+  $("tb-today").innerHTML = "오늘" + (late ? `<span class="badge">${late}</span>` : "");
+}
+function setTab(k) { ui.tab = k; lsSet(KEY + "-tab", k); renderTabs(); if (k === "ask") renderChat(); }
+
+/* ---------- log form ---------- */
+function fillLogForm() {
+  const L = logs[$("logDate").value] || {};
+  $("logDid").value = L.did || ""; $("logBlocked").value = L.blocked || ""; $("logNext").value = L.next || "";
+  syncLogToggle();
+  renderLogList();
+}
+function syncLogToggle() {
+  const L = logs[$("logDate").value] || {};
+  $("logToNotion").closest("label").hidden = !HAS_NOTION;
+  $("logToNotion").checked = !!mcp && !L.notionSent;
+  $("logToNotion").disabled = !mcp;
+}
+$("logDate").value = today();
+$("logDate").addEventListener("change", fillLogForm);
+$("logForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const date = $("logDate").value;
+  if (!date) { $("logStatus").textContent = "날짜를 골라 주세요."; return; }
+  const data = {did: $("logDid").value.trim(), blocked: $("logBlocked").value.trim(), next: $("logNext").value.trim()};
+  if (!data.did && !data.blocked && !data.next) { $("logStatus").textContent = "한 줄이라도 적어 주세요."; return; }
+  const prev = logs[date] || {};
+  const rec = {...data, savedAt: new Date().toISOString(), notionSent: !!prev.notionSent};
+  $("logSave").disabled = true; $("logStatus").textContent = "저장 중…";
+  logs = {...logs, [date]: rec};
+  try {
+    if (db) await db.doc("logs/" + date).set(rec); else lsSet(KEY + "-logs", JSON.stringify(logs));
+    let msg = "저장했어요.";
+    if ($("logToNotion").checked && mcp) {
+      $("logStatus").textContent = "노션에 붙이는 중…";
+      try {
+        await appendLog(date, data);
+        const rec2 = {...rec, notionSent: true};
+        logs = {...logs, [date]: rec2};
+        if (db) await db.doc("logs/" + date).set(rec2); else lsSet(KEY + "-logs", JSON.stringify(logs));
+        msg = "저장했고 노션 '개발일지'에도 붙였어요.";
+      } catch (err) {
+        msg = "앱에는 저장했지만 노션에는 못 붙였어요. 다시 저장하면 다시 시도해요.";
+        if (err && err.code !== "tool_error") notionErr(err);
+      }
+    }
+    $("logStatus").textContent = msg;
+  } catch (err) { $("logStatus").textContent = dbCopy(err); }
+  finally { $("logSave").disabled = false; fillLogForm(); }
+});
+
+/* ---------- chat ---------- */
+function mdRender(src) {
+  const parts = String(src).split(/```/);
+  return parts.map((part, i) => {
+    if (i % 2 === 1) { const body = part.replace(/^[^\n]*\n/, ""); return `<pre><code>${esc(body.replace(/\n$/, ""))}</code></pre>`; }
+    const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    const out = []; let list = null, para = [];
+    const flushP = () => { if (para.length) { out.push(`<p>${para.map(inline).join("<br>")}</p>`); para = []; } };
+    const flushL = () => { if (list) { out.push(`<${list.type}>${list.items.map(x => `<li>${inline(x)}</li>`).join("")}</${list.type}>`); list = null; } };
+    for (const line of part.split("\n")) {
+      let m;
+      if (!line.trim()) { flushP(); flushL(); continue; }
+      if ((m = line.match(/^#{1,4}\s+(.*)/))) { flushP(); flushL(); out.push(`<h4>${inline(m[1])}</h4>`); continue; }
+      if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { flushP(); if (!list || list.type !== "ul") { flushL(); list = {type: "ul", items: []}; } list.items.push(m[1]); continue; }
+      if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { flushP(); if (!list || list.type !== "ol") { flushL(); list = {type: "ol", items: []}; } list.items.push(m[1]); continue; }
+      flushL(); para.push(line);
+    }
+    flushP(); flushL();
+    return out.join("");
+  }).join("");
+}
+function renderChat() {
+  const log = $("chatLog");
+  log.innerHTML = chat.map(m => {
+    if (m.role === "user") return `<div class="msg user">${esc(m.content)}</div>`;
+    const body = m.content ? mdRender(m.content) : (m.pending ? '<span class="thinking">생각하는 중…</span>' : "");
+    const acts = m.actions && m.actions.length ? `<div class="acts">${m.actions.map(a => `<span class="chip good">${esc(a)}</span>`).join("")}</div>` : "";
+    return `<div class="msg assistant">${body}${acts}${m.note ? `<p class="note">${esc(m.note)}</p>` : ""}</div>`;
+  }).join("");
+  $("suggest").hidden = chat.length > 0;
+  $("chatClear").hidden = chat.length === 0;
+}
+function saveChat() { lsSet(KEY + "-chat", JSON.stringify(chat.filter(m => !m.pending).slice(-30))); }
+function sampleCopy(code) {
+  return ({
+    not_granted: "이 페이지가 Claude를 쓰도록 허용되지 않았어요.",
+    sampling_disabled: "이 계정에서는 Claude를 쓸 수 없어요.",
+    not_declared: "이 화면에서는 질문하기를 쓸 수 없어요.",
+    capability_disabled: "이 화면에서는 질문하기를 쓸 수 없어요.",
+    capability_removed: "이 화면에서는 질문하기를 쓸 수 없어요.",
+    rate_limited: "질문이 많았어요. 잠시 후 다시 물어봐 주세요.",
+    session_expired: "claude.ai에 다시 로그인해 주세요.",
+    prompt_too_large: "대화가 길어졌어요. '대화 지우기' 후 다시 물어봐 주세요.",
+    refused: "이 질문에는 답하지 못했어요. 다르게 물어봐 주세요.",
+    empty_completion: "답이 비어 있어요. 조금 더 구체적으로 물어봐 주세요."
+  })[code] || "답을 받다가 끊겼어요. 다시 물어봐 주세요.";
+}
+function buildContext() {
+  const td = today();
+  const lines = TASKS.map(t => {
+    const s = status(t, td), S = st(t.id);
+    const ko = {done: "완료", late: "밀림", today: "오늘", todo: "예정"}[s];
+    const mv = S.moved && S.moved !== t.date ? ` (원래 ${t.date})` : "";
+    return `${t.id} | ${eff(t)}${mv} | ${t.title}${t.m ? " [" + t.m + "]" : ""} | 끝 기준: ${t.doneBy} | ${ko}`;
+  }).join("\n");
+  const recent = Object.keys(logs).sort().slice(-3).map(d => `${d}: 한 일=${logs[d].did || "-"} / 막힌 것=${logs[d].blocked || "-"} / 내일=${logs[d].next || "-"}`).join("\n") || "(아직 없음)";
+  const co = PLAN.coach || {};
+  const shrink = PLAN.shrink && PLAN.shrink.items && PLAN.shrink.items.length
+    ? `밀릴 때 줄이는 순서: ${PLAN.shrink.items.map((x, i) => `${i + 1} ${x.text}`).join(", ")}.${PLAN.shrink.keep ? " 끝까지 지킬 것: " + PLAN.shrink.keep + "." : ""}\n` : "";
+  return `너는 ${co.persona || "개발 일정 코치"}다. ${co.intro || (PLAN.title + "의 개발 일정을 돕는다.")}
+${co.method ? "작업 방식: " + co.method + "\n" : ""}${shrink}
+답하는 법: 한국어 반말 말고 부드러운 존댓말로, 짧고 구체적으로. 일정 질문은 아래 표를 근거로 답한다. 기술 질문에는 바로 쓸 수 있는 코드·명령·스키마 예시를 준다. 사용자가 일정을 바꿔 달라고 할 때만 도구(set_task_done, move_task)를 쓰고, 무엇을 바꿨는지 한 줄로 말한다. 모르는 사실(학교 규정, 날짜 등)은 지어내지 말고 확인할 곳을 말한다.
+
+오늘: ${td} (${DOW[parse(td).getDay()]}요일)
+일정 (id | 날짜 | 제목 | 끝 기준 | 상태):
+${lines}
+
+최근 개발일지:
+${recent}`;
+}
+function makeTools(bubble) {
+  return [
+    {name: "set_task_done", description: "일정 항목 하나를 완료(done=true) 또는 미완료(done=false)로 바꾼다. id는 일정 표의 id. 바뀐 상태를 돌려준다.",
+     inputSchema: {type: "object", properties: {id: {type: "string"}, done: {type: "boolean"}}, required: ["id", "done"]},
+     execute: async (input) => {
+       const id = String(input.id || ""), done = input.done === true || input.done === "true";
+       const t = byId[id]; if (!t) throw new Error("그런 id가 없어요: " + id);
+       await setDone(id, done);
+       bubble.actions.push(`${mdShort(t.date)} ${t.title} → ${done ? "완료" : "미완료"}`); renderChat();
+       return {ok: true, id, done};
+     }},
+    {name: "move_task", description: "일정 항목의 날짜를 옮긴다. date는 YYYY-MM-DD, 원래 날짜로 되돌리려면 빈 문자열. 바뀐 날짜를 돌려준다.",
+     inputSchema: {type: "object", properties: {id: {type: "string"}, date: {type: "string"}}, required: ["id", "date"]},
+     execute: async (input) => {
+       const id = String(input.id || ""), date = String(input.date || "");
+       const t = byId[id]; if (!t) throw new Error("그런 id가 없어요: " + id);
+       if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("날짜는 YYYY-MM-DD 형식이어야 해요.");
+       await moveTask(id, date);
+       bubble.actions.push(`${t.title} → ${date ? mdShort(date) : "원래 날짜"}`); renderChat();
+       return {ok: true, id, date: date || t.date};
+     }}
+  ];
+}
+async function ask(text) {
+  text = String(text || "").trim();
+  if (!text || !sample || chatCtl) return;
+  setTab("ask");
+  chat.push({role: "user", content: text});
+  const history = chat.filter(m => m.content && !m.pending).slice(-12).map(m => ({role: m.role, content: m.content}));
+  while (history.length && history[0].role !== "user") history.shift();
+  const input = [{role: "user", content: buildContext()}, ...history];
+  const bubble = {role: "assistant", content: "", pending: true, actions: []};
+  chat.push(bubble); renderChat(); saveChat();
+  $("chatInput").value = "";
+  const ctl = new AbortController(); chatCtl = ctl;
+  $("chatSend").hidden = true; $("chatStop").hidden = false;
+  const opts = {cache: false, signal: ctl.signal, onText: ({text}) => { bubble.content = text; renderChat(); }};
+  if (toolsOK) opts.tools = makeTools(bubble);
+  try {
+    const r = await sample(input, opts);
+    bubble.content = r.text;
+    if (r.truncated) bubble.note = "답이 길어서 중간에 끊겼어요. 나눠서 물어봐 주세요.";
+  } catch (e) {
+    bubble.content = e && e.text ? e.text : "";
+    if (e && e.code !== "cancelled") bubble.note = sampleCopy(e.code);
+    if (e && ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(e.code)) disableChat(sampleCopy(e.code));
+  } finally {
+    bubble.pending = false;
+    if (!bubble.content && !bubble.note && !bubble.actions.length) chat.splice(chat.indexOf(bubble), 1);
+    chatCtl = null; $("chatSend").hidden = false; $("chatStop").hidden = true;
+    renderChat(); saveChat();
+  }
+}
+function disableChat(msg) {
+  $("chatForm").hidden = true; $("suggest").hidden = true;
+  $("chatNote").textContent = msg;
+}
+$("chatForm").addEventListener("submit", e => { e.preventDefault(); ask($("chatInput").value); });
+$("chatInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask($("chatInput").value); } });
+$("chatStop").addEventListener("click", () => chatCtl && chatCtl.abort());
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-action]");
+  if (!b || b.matches("input")) return;
+  const a = b.dataset.action, id = b.dataset.id;
+  switch (a) {
+    case "tab": setTab(b.dataset.tab); break;
+    case "toggle": setDone(id, !isDone(byId[id])); break;
+    case "move": moveTask(id, b.dataset.to); toast(b.dataset.to ? `${mdShort(b.dataset.to)}로 옮겼어요.` : "원래 날짜로 돌렸어요."); break;
+    case "expand": ui.open.has(id) ? ui.open.delete(id) : ui.open.add(id); renderSchedule(); break;
+    case "goto": setTab("schedule"); ui.open.add(id); renderSchedule(); requestAnimationFrame(() => { const r = $("row-" + id); if (r) r.scrollIntoView({block: "center"}); }); break;
+    case "filter": ui.filter = b.dataset.f; renderSchedule(); break;
+    case "resync": pushTask(id); break;
+    case "notion-sync": reconcile(true); break;
+    case "suggest": ask(b.dataset.q); break;
+    case "chat-clear": if (chatCtl) chatCtl.abort(); chat = []; saveChat(); renderChat(); break;
+  }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.matches('input[data-action="move-date"]') && el.value) { moveTask(el.dataset.id, el.value); toast(`${mdShort(el.value)}로 옮겼어요.`); }
+});
+// re-render once a minute so 'today' rolls over at midnight
+setInterval(() => { const td = today(); if (td !== render.lastDay) { render.lastDay = td; render(); } }, 60000);
+render.lastDay = today();
+
+/* ---------- boot ---------- */
+(function initStatic() {
+  $("suggest").innerHTML = (PLAN.suggestions || []).map(s => `<button type="button" data-action="suggest" data-q="${esc(s.q)}">${esc(s.label)}</button>`).join("");
+  const links = [...(PLAN.links || [])];
+  if (HAS_NOTION && PLAN.notion.url) links.unshift({label: "노션 계획 페이지 열기", url: PLAN.notion.url});
+  $("footLinks").insertAdjacentHTML("afterbegin", links.filter(l => /^https?:\/\//.test(l.url)).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join(""));
+  if (HAS_NOTION) $("chatIntro").textContent += " 노션에도 반영돼요.";
+})();
+render(); renderChat();
+const C = window.claude;
+let firstSync = false;
+function maybeFirstSync() { if (!firstSync && mcp && store !== "loading") { firstSync = true; reconcile(false); } }
+function useLocal() {
+  store = "local";
+  taskState = lsJSON(KEY + "-tasks") || {}; logs = lsJSON(KEY + "-logs") || {};
+  $("storeNote").textContent = "이 화면에서는 진행 상황이 이 기기에만 저장돼요.";
+  render(); fillLogForm(); maybeFirstSync();
+}
+if (!C || typeof C.use !== "function") {
+  useLocal(); notion.status = "off"; renderPill(); disableChat("질문하기는 claude.ai에서 열 때만 쓸 수 있어요.");
+} else {
+  C.use("db").then(d => {
+    db = d;
+    if (!db) { useLocal(); return; }
+    const slow = setTimeout(() => { if (store === "loading") { store = "slow"; render(); maybeFirstSync(); } }, 10000);
+    db.collection("tasks").onSnapshot(snap => {
+      const next = {}; snap.docs.forEach(doc => { next[doc.id] = {...doc.data()}; });
+      taskState = next;
+      if (!snap.metadata.fromCache) { clearTimeout(slow); store = "db"; }
+      render(); maybeFirstSync();
+    }, err => { clearTimeout(slow); toast(dbCopy(err)); if (store === "loading") useLocal(); });
+    db.collection("logs").onSnapshot(snap => {
+      const next = {}; snap.docs.forEach(doc => { next[doc.id] = {...doc.data()}; });
+      logs = next; renderLogList();
+      if (!$("logDid").value && !$("logBlocked").value && !$("logNext").value) fillLogForm();
+    }, () => {});
+  }).catch(useLocal);
+
+  C.use("sample").then(async s => {
+    sample = s;
+    if (!sample) { disableChat("이 화면에서는 질문하기를 쓸 수 없어요."); return; }
+    const lim = await sample.limits().catch(() => null);
+    toolsOK = !!(lim && lim.tools);
+    if (!toolsOK) $("chatIntro").textContent = "일정·진도·기술 질문을 물어보세요. 이 화면에서는 대화로 일정을 바꿀 수 없으니, 날짜는 일정 탭에서 바꿔 주세요.";
+  }).catch(() => disableChat("이 화면에서는 질문하기를 쓸 수 없어요."));
+
+  if (HAS_NOTION) {
+    C.use("mcp").then(m => {
+      mcp = m;
+      if (!mcp) { notion.status = "off"; renderPill(); syncLogToggle(); return; }
+      syncLogToggle(); render(); maybeFirstSync();
+    }).catch(() => { notion.status = "off"; renderPill(); });
+  } else { notion.status = "off"; renderPill(); syncLogToggle(); }
+}
+fillLogForm();
+setTab(ui.tab);
+})();
+</script>

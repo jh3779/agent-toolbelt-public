@@ -1,0 +1,14 @@
+{
+  "name": "agent-toolbelt",
+  "description": "agent-toolbelt 공개 마켓플레이스",
+  "owner": {
+    "name": "jh3779"
+  },
+  "plugins": [
+    {
+      "name": "toolbelt",
+      "source": "./",
+      "description": "에이전트 도구함 (스킬·훅)"
+    }
+  ]
+}

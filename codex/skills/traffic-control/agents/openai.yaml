@@ -1,0 +1,4 @@
+interface:
+  display_name: "Traffic Control"
+  short_description: "Check the request against the .agent/ objective and constraints baseline"
+  default_prompt: "Use $traffic-control for this task."

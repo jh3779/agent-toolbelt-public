@@ -1,0 +1,4 @@
+interface:
+  display_name: "Security Review"
+  short_description: "Secure-coding checklist for auth, input handling, secrets, and payment features"
+  default_prompt: "Use $security-review to check this code against the secure-coding checklist (secrets, input validation, SQL injection, XSS, CSRF, auth, rate limiting)."

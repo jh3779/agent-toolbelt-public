@@ -1,0 +1,4 @@
+interface:
+  display_name: "Config GC"
+  short_description: "Confirm-each-deletion cleanup audit for ~/.codex or ~/.claude config bloat"
+  default_prompt: "Use $config-gc to scan my config directory for stale/redundant skills, permissions, and caches, and walk me through a confirm-each-deletion cleanup."

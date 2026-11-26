@@ -1,0 +1,19 @@
+{
+  "name": "toolbelt",
+  "version": "0.1.0",
+  "description": "에이전트 도구함(Codex) — 핸드오프·감사·기록·소리·디자인 레퍼런스 스킬",
+  "author": {
+    "name": "jh3779"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Toolbelt",
+    "shortDescription": "Skill toolbelt (handoff, audits, decision log, audio, design references)",
+    "developerName": "jh3779",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ]
+  }
+}

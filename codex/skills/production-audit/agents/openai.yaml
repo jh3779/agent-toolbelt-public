@@ -1,0 +1,4 @@
+interface:
+  display_name: "Production Audit"
+  short_description: "Local-evidence production readiness audit with a ship/block score"
+  default_prompt: "Use $production-audit to assess whether this app is production-ready using local evidence, and give a ship/block recommendation."

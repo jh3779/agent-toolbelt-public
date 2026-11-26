@@ -1,0 +1,4 @@
+interface:
+  display_name: "Documentation Lookup"
+  short_description: "Fetch current library/framework docs via Context7 MCP instead of training data"
+  default_prompt: "Use $documentation-lookup to look up current docs for this library/framework via Context7 MCP before answering."

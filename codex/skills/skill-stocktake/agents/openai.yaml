@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill Stocktake"
+  short_description: "Audit all skills for quality via Quick Scan or Full Stocktake"
+  default_prompt: "Use $skill-stocktake to audit my skills for quality — Quick Scan changed ones, or run a Full Stocktake if no results.json exists yet."

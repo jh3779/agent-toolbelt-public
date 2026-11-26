@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cost Tracking"
+  short_description: "Analyze a local cost-metrics JSONL log for spend/usage by model, session, or date"
+  default_prompt: "Use $cost-tracking to check my cost/usage log and report spend by model, session, and date — or tell me how to start recording one if it doesn't exist yet."

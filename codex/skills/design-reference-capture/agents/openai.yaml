@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Reference Capture"
+  short_description: "Save visual design references (palette roles, type, layout, motion) to a personal library"
+  default_prompt: "Use $design-reference-capture to save this design as a reference — from a screen recording, screenshot or URL."

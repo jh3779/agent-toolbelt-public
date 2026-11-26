@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deployment Patterns"
+  short_description: "CI/CD, Docker, health checks, rollback strategy, and production readiness checklists"
+  default_prompt: "Use $deployment-patterns to plan or review this project's deployment strategy, CI/CD pipeline, Docker setup, health checks, or rollback plan."

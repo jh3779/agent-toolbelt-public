@@ -1,0 +1,11 @@
+{
+  "name": "agent-toolbelt",
+  "plugins": [
+    {
+      "name": "toolbelt",
+      "source": { "source": "local", "path": "./codex" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
+      "category": "Productivity"
+    }
+  ]
+}

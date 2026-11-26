@@ -1,0 +1,4 @@
+interface:
+  display_name: "Security Scan"
+  short_description: "Manual local audit of ~/.codex or ~/.claude config for secrets, permissive settings, risky MCP/hooks"
+  default_prompt: "Use $security-scan to manually audit my agent configuration for hardcoded secrets, overly permissive approval settings, risky MCP servers, and over-privileged skill/agent definitions — no external scanner."

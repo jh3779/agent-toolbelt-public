@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codebase Onboarding"
+  short_description: "Analyze an unfamiliar repo and generate an onboarding guide + AGENTS.md/CLAUDE.md"
+  default_prompt: "Use $codebase-onboarding to analyze this codebase and produce an onboarding guide plus a starter AGENTS.md/CLAUDE.md."

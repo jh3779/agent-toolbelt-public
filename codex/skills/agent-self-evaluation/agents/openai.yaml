@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Self-Evaluation"
+  short_description: "Self-rate completed work on 5 axes (accuracy, completeness, clarity, actionability, conciseness) with evidence"
+  default_prompt: "Use $agent-self-evaluation to score the just-completed task on the 5-axis rubric (accuracy, completeness, clarity, actionability, conciseness), citing concrete evidence per axis, and produce the structured scorecard from templates/evaluation-report.md."

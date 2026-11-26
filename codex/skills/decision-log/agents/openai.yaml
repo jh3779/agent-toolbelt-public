@@ -1,0 +1,4 @@
+interface:
+  display_name: "Decision Log"
+  short_description: "Number, supersede and audit ADRs and the DEC decision log"
+  default_prompt: "Use $decision-log to record or audit this project's decisions (ADR and DEC) — the script numbers and checks, you write the prose."

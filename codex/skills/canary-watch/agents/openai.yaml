@@ -1,0 +1,4 @@
+interface:
+  display_name: "Canary Watch"
+  short_description: "Post-deploy smoke/canary check of a live URL (HTTP, console errors, perf, SSE)"
+  default_prompt: "Use $canary-watch to check a deployed URL for regressions after a release (HTTP status, console errors, performance, static assets, SSE)."

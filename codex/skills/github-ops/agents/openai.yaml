@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Ops"
+  short_description: "Issue triage, PR management, CI/CD, and release ops via the gh CLI"
+  default_prompt: "Use $github-ops to triage issues, manage PRs, debug CI, or prepare a release for this repo using the gh CLI."

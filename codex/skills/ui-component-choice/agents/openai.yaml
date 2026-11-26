@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Component Choice"
+  short_description: "Pick between look-alike UI components (toggle/checkbox, modal/sheet, spinner/skeleton...)"
+  default_prompt: "Use $ui-component-choice to decide which of these look-alike UI components fits and why."

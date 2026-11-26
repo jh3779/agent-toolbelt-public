@@ -1,0 +1,4 @@
+interface:
+  display_name: "TDD Workflow"
+  short_description: "Enforce test-driven development with RED/GREEN checkpoints and 80%+ coverage"
+  default_prompt: "Use $tdd-workflow to implement this with test-driven development — write failing tests first, then minimal code, then refactor, with 80%+ coverage."

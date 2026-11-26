@@ -1,0 +1,6 @@
+---
+interface:
+  display_name: "Earshot Audio"
+  short_description: "Judge, pick and verify sound with the local earshot tool"
+  default_prompt: "Use $earshot-audio to check or review audio — measure first, never claim how a sound sounds without an earshot reading, and ask before installing anything."
+---

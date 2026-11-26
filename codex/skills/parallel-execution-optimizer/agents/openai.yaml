@@ -1,0 +1,4 @@
+interface:
+  display_name: "Parallel Execution Optimizer"
+  short_description: "Turn a task into a lane matrix and run independent work concurrently without losing correctness"
+  default_prompt: "Use $parallel-execution-optimizer to split this task into a lane matrix (parallel/sequential/gated, write surface, risk, verification), run independent lanes concurrently, and report results in the skill's verification-table format."

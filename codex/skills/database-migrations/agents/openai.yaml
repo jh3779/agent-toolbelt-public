@@ -1,0 +1,4 @@
+interface:
+  display_name: "Database Migrations"
+  short_description: "Safe, reversible schema/data migration patterns across Postgres/MySQL and common ORMs"
+  default_prompt: "Use $database-migrations to write or review a database migration safely (schema change, backfill, zero-downtime rollout, or rollback)."

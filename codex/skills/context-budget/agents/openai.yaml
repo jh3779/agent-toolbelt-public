@@ -1,0 +1,4 @@
+interface:
+  display_name: "Context Budget"
+  short_description: "Audit token overhead across skills, MCP servers, and AGENTS.md/CLAUDE.md rules"
+  default_prompt: "Use $context-budget to audit token overhead across my skills, MCP servers, and AGENTS.md/CLAUDE.md, and give prioritized savings recommendations."

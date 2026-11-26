@@ -1,0 +1,4 @@
+interface:
+  display_name: "E2E Testing"
+  short_description: "Playwright E2E patterns — Page Object Model, config, CI, flaky-test fixes"
+  default_prompt: "Use $e2e-testing to write or fix Playwright E2E tests following Page Object Model, config, and flaky-test best practices."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unified Notifications Ops"
+  short_description: "Design one coherent alert-routing workflow across GitHub, Linear, hooks, and chat/desktop channels"
+  default_prompt: "Use $unified-notifications-ops to audit scattered notification sources and design one severity-based routing plan (capture -> classify -> route -> collapse -> action) targeting the user's actual channels (desktop, Slack, Discord, email, etc.)."

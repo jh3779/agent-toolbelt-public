@@ -1,0 +1,6 @@
+---
+interface:
+  display_name: "jsfxr SFX"
+  short_description: "Make 8-bit game sound effects with jsfxr and keep them reproducible"
+  default_prompt: "Use $jsfxr-sfx to create retro sound effects — save each chosen sound as JSON, ask before adding the dependency, and measure the result instead of guessing."
+---

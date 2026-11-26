@@ -1,0 +1,4 @@
+interface:
+  display_name: "Article Writing"
+  short_description: "Write long-form content (articles, guides, posts) in a distinctive, non-generic voice"
+  default_prompt: "Use $article-writing to draft long-form content (article, guide, blog post, tutorial, or newsletter issue) in a distinctive voice, following the skill's core rules and banned-pattern list."
