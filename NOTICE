@@ -9,8 +9,9 @@ point at external tools (earshot, jsfxr, etc.) contain no upstream code.
 
 Skills adapted from ECC (https://github.com/affaan-m/ECC), MIT License
 
-The following skills (Claude copies in skills/, Codex copies in codex/skills/) are
-adapted from the ECC project — translated, trimmed or re-targeted, content otherwise
+The following skills (Claude copies in skills/, Codex copies in codex/skills/) and
+the four subagents in agents/ (code-reviewer, security-reviewer, pr-test-analyzer,
+silent-failure-hunter; Claude only) are adapted from the ECC project — translated, trimmed or re-targeted, content otherwise
 kept close to the original:
 
   agent-self-evaluation, article-writing, canary-watch, codebase-onboarding, config-gc, context-budget, cost-tracking, database-migrations, deep-research, deployment-patterns, documentation-lookup, e2e-testing, github-ops, parallel-execution-optimizer, production-audit, security-review, security-scan, skill-stocktake, tdd-workflow, unified-notifications-ops
