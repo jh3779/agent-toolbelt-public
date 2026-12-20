@@ -1,6 +1,6 @@
 # agent-toolbelt
 
-Claude Code·Codex용 에이전트 스킬 모음 플러그인 `toolbelt` — 스킬 40개(Codex 38개)와 SessionStart 훅 1개.
+Claude Code·Codex용 에이전트 스킬 모음 플러그인 `toolbelt` — 스킬 40개(Codex 38개), 리뷰 서브에이전트 4개(Claude 전용), SessionStart 훅 1개.
 개인 작업 도구함을 공개용으로 덜어낸 사본이다. 아래 "포함하지 않은 것"을 먼저 읽는다.
 
 ## 설치
@@ -24,6 +24,7 @@ codex plugin add toolbelt@agent-toolbelt
 | 경로 | 내용 |
 |---|---|
 | `skills/` | Claude용 스킬 40개 |
+| `agents/` | Claude용 서브에이전트 4개 — `code-reviewer`, `security-reviewer`, `pr-test-analyzer`, `silent-failure-hunter`(도구는 Read·Grep·Glob·Bash뿐이라 파일 수정 도구가 없다). [ECC](https://github.com/affaan-m/ECC)(MIT)에서 가져와 고친 것이며 고지는 [NOTICE](NOTICE) 참고. Codex 플러그인에는 서브에이전트가 없다 |
 | `codex/` | Codex용 플러그인(스킬 38개). Claude 사본과 **별도 파일**이며 자동 동기화하지 않는다 |
 | `hooks/` | `traffic-control.py` SessionStart 훅 — 프로젝트의 `.agent/` 문서와 실제 git 상태를 세션 시작에 주입한다(읽기 전용, 실패해도 세션을 막지 않음) |
 | `design-references/` | 디자인 레퍼런스 라이브러리의 빈 틀(`design-reference-capture` 스킬이 채운다) |
@@ -89,7 +90,7 @@ codex plugin add toolbelt@agent-toolbelt
 
 ## 포함하지 않은 것
 
-개인 인프라·개인 워크플로에 묶여 있거나 출처·라이선스를 이 저장소에서 보장할 수 없는 항목은 뺐다: 서브에이전트·슬래시 커맨드, 디자인 계열 스킬 일부(`design-review` 등), 개인 인프라·블로그 워크플로 스킬, 제3자 강의 요약 스킬, 개인 수집 레퍼런스 항목.
+개인 인프라·개인 워크플로에 묶여 있거나 출처·라이선스를 이 저장소에서 보장할 수 없는 항목은 뺐다: 슬래시 커맨드, 위 4개 외의 서브에이전트(개인 작업 파이프라인 전용), 디자인 계열 스킬 일부(`design-review` 등), 개인 인프라·블로그 워크플로 스킬, 제3자 강의 요약 스킬, 개인 수집 레퍼런스 항목.
 
 ## 라이선스
 
