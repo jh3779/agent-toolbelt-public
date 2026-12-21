@@ -16,6 +16,10 @@ kept close to the original:
 
   agent-self-evaluation, article-writing, canary-watch, codebase-onboarding, config-gc, context-budget, cost-tracking, database-migrations, deep-research, deployment-patterns, documentation-lookup, e2e-testing, github-ops, parallel-execution-optimizer, production-audit, security-review, security-scan, skill-stocktake, tdd-workflow, unified-notifications-ops
 
+agents/review-agent.md and agents/review-verify-agent.md are original. Their short
+"Prompt Defense Baseline" section is a condensed form of the baseline text used in the
+ECC agents above.
+
 ----- ECC license (copied verbatim) -----
 
 MIT License
